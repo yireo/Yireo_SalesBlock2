@@ -12,11 +12,7 @@ declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Helper;
 
-use Magento\Framework\App\Helper\Context;
 use Magento\Framework\App\Helper\AbstractHelper;
-use Magento\Cms\Helper\Page as CmsPageHelper;
-use Yireo\SalesBlock2\Configuration\Configuration;
-use Yireo\SalesBlock2\Exception\CmsPageException;
 
 /**
  * Class Data
@@ -26,45 +22,6 @@ use Yireo\SalesBlock2\Exception\CmsPageException;
  */
 class Data extends AbstractHelper
 {
-    /**
-     * @var \Magento\Cms\Helper\Page
-     */
-    private $cmsPageHelper;
-
-    /**
-     * @var Configuration
-     */
-    private $configuration;
-
-    /**
-     * Data constructor.
-     *
-     * @param Context $context
-     * @param CmsPageHelper $cmsPageHelper
-     * @param Configuration $configuration
-     */
-    public function __construct(
-        Context $context,
-        CmsPageHelper $cmsPageHelper,
-        Configuration $configuration
-    ) {
-        parent::__construct($context);
-        $this->cmsPageHelper = $cmsPageHelper;
-        $this->configuration = $configuration;
-    }
-
-    /**
-     * Determine the right URL for the custom deny page
-     *
-     * @return string
-     * @throws CmsPageException
-     * @deprecated Use Configuration::getUrl() instead
-     */
-    public function getUrl(): string
-    {
-        return $this->configuration->getUrl();
-    }
-
     /**
      * Determine whether the current request is AJAX
      *

@@ -1,111 +1,130 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Test\Integration\Frontend;
 
-use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Framework\Exception\NotFoundException;
 use Magento\TestFramework\Helper\Bootstrap;
-use Magento\TestFramework\ObjectManager;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Helper\Rule;
+use Yireo\SalesBlock2\Logger\Debugger;
+use Yireo\SalesBlock2\Matcher\MatcherList;
 use Yireo\SalesBlock2\Test\Integration\RuleProvider;
+use Yireo\SalesBlock2\Test\Integration\Stub\AlwaysMatchMatcher;
 
 /**
- * Class RuleHelperTest
- * @package Yireo\SalesBlock2\Test\Integration\Frontend
+ * @magentoAppArea frontend
  */
 class RuleHelperTest extends TestCase
 {
     /**
-     * @var ObjectManager
-     */
-    private $objectManager;
-    
-    /**
-     * @var Rule
-     */
-    private $ruleHelper;
-    
-    /**
-     * Setup dependencies
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->objectManager = Bootstrap::getObjectManager();
-        $this->ruleHelper = $this->objectManager->get(Rule::class);
-    }
-    
-    /**
+     * @magentoAppIsolation enabled
+     * @magentoDbIsolation enabled
      * @magentoConfigFixture current_store salesblock/settings/enabled 0
      */
-    public function testFindRuleWhenDisabled()
+    public function testFindMatchFailsWhenDisabledOnStoreLevel(): void
     {
-        try {
-            $this->ruleHelper->findMatch();
-            $this->assertTrue(false);
-        } catch (NotFoundException $exception) {
-            $this->assertSame('No rules are found', $exception->getMessage());
-        }
+        $this->registerAlwaysMatchMatcher();
+        $this->getRuleProvider()->createRule(AlwaysMatchMatcher::CODE, '*', true);
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('SalesBlock is not enabled');
+        $this->createRuleHelper()->findMatch();
     }
-    
+
     /**
      * @magentoAppIsolation enabled
      * @magentoDbIsolation enabled
+     * @magentoConfigFixture current_store salesblock/settings/enabled 1
      */
-    public function testFindRuleWithoutAnyRules()
+    public function testFindRuleWithoutAnyRules(): void
     {
-        $this->setConfigValue('salesblock/settings/enabled', 1);
-        
-        /** @var Rule $ruleHelper */
-        $ruleHelper = $this->objectManager->get(Rule::class);
-        $rules = $ruleHelper->getRules();
-        $this->assertEmpty($rules);
-        
-        try {
-            $ruleHelper->findMatch();
-            $this->assertTrue(false);
-        } catch (NotFoundException $exception) {
-            $this->assertSame('No rules are found', $exception->getMessage());
-        }
+        $ruleHelper = $this->createRuleHelper();
+        $this->assertEmpty($ruleHelper->getRules());
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('No rules are found');
+        $ruleHelper->findMatch();
     }
-    
+
     /**
      * @magentoAppIsolation enabled
      * @magentoDbIsolation enabled
+     * @magentoConfigFixture current_store salesblock/settings/enabled 1
      */
-    public function testFindRuleWithAtLeastOneRuleButNoMatch()
+    public function testFindRuleWithAtLeastOneRuleButNoMatch(): void
     {
-        $this->setConfigValue('salesblock/settings/enabled', 1);
         $this->getRuleProvider()->createRule('ip', '127.0.0.1', true);
-        
-        /** @var Rule $ruleHelper */
-        $ruleHelper = $this->objectManager->get(Rule::class);
-        $rules = $ruleHelper->getRules();
-        $this->assertNotEmpty($rules);
-        
+
+        $ruleHelper = $this->createRuleHelper();
+        $this->assertNotEmpty($ruleHelper->getRules());
+
         $this->expectException(NotFoundException::class);
         $this->expectExceptionMessage('No rule is applicable');
         $ruleHelper->findMatch();
     }
-    
+
     /**
-     * @return RuleProvider
+     * @magentoAppIsolation enabled
+     * @magentoDbIsolation enabled
+     * @magentoConfigFixture current_store salesblock/settings/enabled 1
      */
+    public function testDisabledRulesAreIgnored(): void
+    {
+        $this->registerAlwaysMatchMatcher();
+        $this->getRuleProvider()->createRule(AlwaysMatchMatcher::CODE, '*', false);
+
+        $ruleHelper = $this->createRuleHelper();
+        $this->assertEmpty($ruleHelper->getRules());
+
+        $this->expectException(NotFoundException::class);
+        $ruleHelper->findMatch();
+    }
+
+    /**
+     * @magentoAppIsolation enabled
+     * @magentoDbIsolation enabled
+     * @magentoConfigFixture current_store salesblock/settings/enabled 1
+     */
+    public function testMatchingRuleIsReturnedAndLogged(): void
+    {
+        $this->registerAlwaysMatchMatcher();
+        $rule = $this->getRuleProvider()->createRule(AlwaysMatchMatcher::CODE, '*', true);
+
+        $messages = [];
+        $debugger = $this->createMock(Debugger::class);
+        $debugger->method('debug')->willReturnCallback(function (string $message) use (&$messages) {
+            $messages[] = $message;
+            return true;
+        });
+        Bootstrap::getObjectManager()->addSharedInstance($debugger, Debugger::class);
+
+        $match = $this->createRuleHelper()->findMatch();
+
+        $this->assertEquals($rule->getId(), $match->getRule()->getId());
+        $this->assertSame('Test match', $match->getMessage());
+        $this->assertContains('RuleMatch ' . $rule->getId() . ' = Test match', $messages);
+    }
+
+    private function createRuleHelper(): Rule
+    {
+        return Bootstrap::getObjectManager()->create(Rule::class);
+    }
+
+    private function registerAlwaysMatchMatcher(): void
+    {
+        Bootstrap::getObjectManager()->configure([
+            MatcherList::class => [
+                'arguments' => [
+                    'matchers' => [
+                        'test_always' => ['instance' => AlwaysMatchMatcher::class],
+                    ],
+                ],
+            ],
+        ]);
+    }
+
     private function getRuleProvider(): RuleProvider
     {
-        return $this->objectManager->get(RuleProvider::class);
-    }
-    
-    /**
-     * @param string $configPath
-     * @param $value
-     */
-    private function setConfigValue(string $configPath, $value)
-    {
-        $this->objectManager->get(MutableScopeConfigInterface::class)
-            ->setValue($configPath, $value);
+        return Bootstrap::getObjectManager()->get(RuleProvider::class);
     }
 }

@@ -1,136 +1,48 @@
-<?php
-/**
- * Yireo SalesBlock2 for Magento
- *
- * @package     Yireo_SalesBlock2
- * @author      Yireo (https://www.yireo.com/)
- * @copyright   Copyright 2017 Yireo (https://www.yireo.com/)
- * @license     Open Source License (OSL v3)
- */
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Test\Unit\Helper;
 
-use Magento\Cms\Helper\Page as CmsPageHelper;
-use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\Helper\Context;
 use Magento\Framework\App\Request\Http;
 use PHPUnit\Framework\TestCase;
-use Yireo\SalesBlock2\Configuration\Configuration;
-use Yireo\SalesBlock2\Helper\Data as Target;
+use Yireo\SalesBlock2\Helper\Data;
 
-/**
- * Class DataTest
- *
- * @package Yireo\SalesBlock2\Test\Unit\Helper
- */
 class DataTest extends TestCase
 {
-    /**
-     * @var array
-     */
-    protected $scopeConfigValues = [];
-
-    /**
-     * @var string
-     */
-    protected $cmsPageUrl = '';
-
-    /**
-     * Test whether this is an AJAX request
-     */
-    public function testIsAjax()
+    public function testIsAjax(): void
     {
-        $target = $this->getTargetObject();
-        $this->assertFalse($target->isAjax());
+        $this->assertFalse($this->getHelper(false)->isAjax());
+        $this->assertTrue($this->getHelper(true)->isAjax());
     }
 
     /**
-     * @return Target
+     * @dataProvider getStringToArrayData
      */
-    protected function getTargetObject()
+    public function testStringToArray(string $string, array $expected): void
     {
-        $context = $this->getContextMock();
-        $cmsPageHelper = $this->getCmsPageHelperMock();
-        $configuration = $this->getMockBuilder(Configuration::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-
-        $target = new Target($context, $cmsPageHelper, $configuration);
-
-        return $target;
+        $this->assertSame($expected, $this->getHelper(false)->stringToArray($string));
     }
 
-    /**
-     * @return CmsPageHelper
-     */
-    protected function getCmsPageHelperMock()
+    public static function getStringToArrayData(): array
     {
-        $cmsPageHelper = $this->createMock(CmsPageHelper::class);
-
-        $cmsPageHelper->expects($this->any())
-            ->method('getPageUrl')
-            ->willReturn($this->cmsPageUrl);
-
-        return $cmsPageHelper;
+        return [
+            ['', []],
+            ['foo', ['foo']],
+            ["foo\nbar", ['foo', 'bar']],
+            ['foo,bar;baz|qux', ['foo', 'bar', 'baz', 'qux']],
+            [" foo ,\tbar\t,,\r\n", ['foo', 'bar']],
+            ["\x00foo\x00", ['foo']],
+        ];
     }
 
-    /**
-     * @return Context
-     */
-    protected function getContextMock()
-    {
-        $context = $this->createMock(Context::class);
-
-        $scopeConfig = $this->getScopeConfigMock();
-        $context->expects($this->any())
-            ->method('getScopeConfig')
-            ->willReturn($scopeConfig);
-
-        $request = $this->getRequestMock();
-        $context->expects($this->any())
-            ->method('getRequest')
-            ->willReturn($request);
-
-        return $context;
-    }
-
-    /**
-     * @return ScopeConfigInterface
-     */
-    protected function getScopeConfigMock()
-    {
-        $scopeConfig = $this->createMock(ScopeConfigInterface::class);
-
-        $scopeConfig->expects($this->any())
-            ->method('getValue')
-            ->willReturnMap($this->scopeConfigValues);
-
-        return $scopeConfig;
-    }
-
-    /**
-     * @return Http
-     */
-    protected function getRequestMock()
+    private function getHelper(bool $isAjax): Data
     {
         $request = $this->createMock(Http::class);
+        $request->method('isAjax')->willReturn($isAjax);
 
-        $request->expects($this->any())
-            ->method('isAjax')
-            ->willReturn(false);
+        $context = $this->createMock(Context::class);
+        $context->method('getRequest')->willReturn($request);
 
-        return $request;
-    }
-
-    /**
-     * @param string $name
-     * @param mixed $value
-     * @return void
-     */
-    protected function setScopeConfigValue(string $name, $value): void
-    {
-        $this->scopeConfigValues[$name] = [$name, 'default', null, $value];
+        return new Data($context);
     }
 }

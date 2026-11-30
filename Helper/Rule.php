@@ -108,27 +108,37 @@ class Rule
     }
 
     /**
-     * @param RuleInterface $rule
+     * Return the match of the first condition, but only when all conditions of the rule match
      *
+     * @param RuleInterface $rule
      * @return RuleMatch
      * @throws NotFoundException
      */
     private function getMatchFromRule(RuleInterface $rule): RuleMatch
     {
         $conditions = $rule->getConditions();
-        foreach ($conditions as $condition) {
-            if ($match = $this->findMatchFromCondition($condition)) {
-                $match->setRule($rule);
-                return $match;
-            }
+        if (empty($conditions)) {
+            throw new NotFoundException(__('This rule has no conditions'));
         }
 
-        throw new NotFoundException(__('This rule is not applicable'));
+        $firstMatch = null;
+        foreach ($conditions as $condition) {
+            $match = $this->findMatchFromCondition($condition);
+            if ($match === false) {
+                throw new NotFoundException(__('This rule is not applicable'));
+            }
+
+            $firstMatch = $firstMatch ?? $match;
+        }
+
+        $firstMatch->setRule($rule);
+        return $firstMatch;
     }
 
     /**
      * @param array $condition
      * @return bool|RuleMatch
+     * @throws NoMatchException
      */
     private function findMatchFromCondition(array $condition)
     {
@@ -143,12 +153,8 @@ class Rule
         } catch (NotFoundException $exception) {
             return false;
         }
-    
-        if (!$match = $matcher->match((string)$condition['value'])) {
-            return false;
-        }
-    
-        return $match;
+
+        return $matcher->match((string)$condition['value']);
     }
 
     /**

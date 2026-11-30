@@ -2,6 +2,7 @@
 
 namespace Yireo\SalesBlock2\Test\Unit\Helper;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Magento\Framework\App\Helper\Context;
 use Magento\Framework\App\Request\Http;
 use PHPUnit\Framework\TestCase;
@@ -15,9 +16,7 @@ class DataTest extends TestCase
         $this->assertTrue($this->getHelper(true)->isAjax());
     }
 
-    /**
-     * @dataProvider getStringToArrayData
-     */
+    #[DataProvider('getStringToArrayData')]
     public function testStringToArray(string $string, array $expected): void
     {
         $this->assertSame($expected, $this->getHelper(false)->stringToArray($string));

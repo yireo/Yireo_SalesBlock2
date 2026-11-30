@@ -2,6 +2,7 @@
 
 namespace Yireo\SalesBlock2\Test\Unit\Model;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Api\MatcherInterface;
@@ -26,9 +27,7 @@ class ConditionsValidatorTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider getInvalidConditions
-     */
+    #[DataProvider('getInvalidConditions')]
     public function testInvalidConditionsAreRejected($conditions): void
     {
         $this->expectException(LocalizedException::class);

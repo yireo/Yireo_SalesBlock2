@@ -2,6 +2,7 @@
 
 namespace Yireo\SalesBlock2\Test\Unit\Configuration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\TestCase;
@@ -9,9 +10,7 @@ use Yireo\SalesBlock2\Configuration\Configuration;
 
 class ConfigurationTest extends TestCase
 {
-    /**
-     * @dataProvider getFlags
-     */
+    #[DataProvider('getFlags')]
     public function testFlagIsReadFromStoreScope(string $method, string $path): void
     {
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);

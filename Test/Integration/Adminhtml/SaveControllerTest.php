@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Test\Integration\Adminhtml;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\TestFramework\TestCase\AbstractBackendController;
@@ -24,9 +25,7 @@ class SaveControllerTest extends AbstractBackendController
         $this->httpMethod = HttpRequest::METHOD_POST;
     }
 
-    /**
-     * @dataProvider getPostOnlyActions
-     */
+    #[DataProvider('getPostOnlyActions')]
     public function testGetRequestIsRejected(string $action): void
     {
         $this->getRequest()->setMethod(HttpRequest::METHOD_GET);

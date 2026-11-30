@@ -2,6 +2,7 @@
 
 namespace Yireo\SalesBlock2\Test\Integration\Console;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use InvalidArgumentException;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
@@ -12,8 +13,8 @@ class NewRuleCommandTest extends TestCase
 {
     /**
      * @magentoDbIsolation enabled
-     * @dataProvider getInvalidConditions
      */
+    #[DataProvider('getInvalidConditions')]
     public function testInvalidConditionsAreRejected(string $conditions): void
     {
         $command = Bootstrap::getObjectManager()->create(NewRuleCommand::class);

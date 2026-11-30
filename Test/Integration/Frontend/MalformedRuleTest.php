@@ -2,6 +2,7 @@
 
 namespace Yireo\SalesBlock2\Test\Integration\Frontend;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Magento\Framework\Exception\NotFoundException;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
@@ -17,8 +18,8 @@ class MalformedRuleTest extends TestCase
      * @magentoAppIsolation enabled
      * @magentoDbIsolation enabled
      * @magentoConfigFixture current_store salesblock/settings/enabled 1
-     * @dataProvider getMalformedConditions
      */
+    #[DataProvider('getMalformedConditions')]
     public function testMalformedRuleDoesNotBreakMatching(string $conditions): void
     {
         $objectManager = Bootstrap::getObjectManager();

@@ -12,16 +12,17 @@ declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Test\Unit\Utils;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Utils\ArrayUtil;
 
 class ArrayUtilTest extends TestCase
 {
     /**
-     * @dataProvider getStringToArrayData
      * @param string $string
      * @param string[] $expected
      */
+    #[DataProvider('getStringToArrayData')]
     public function testStringToArray(string $string, array $expected)
     {
         $this->assertSame($expected, (new ArrayUtil())->stringToArray($string));

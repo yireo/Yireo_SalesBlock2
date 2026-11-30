@@ -6,6 +6,7 @@ use Magento\Checkout\Controller\Onepage;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Controller\Result\RedirectFactory;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Exception\NotFoundException;
 use Magento\Framework\Message\ManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Helper\Rule as RuleHelper;
@@ -45,5 +46,28 @@ class CheckoutControllerQuoteResetTest extends TestCase
         );
 
         $this->assertSame($redirect, $result);
+    }
+
+    public function testOriginalResultIsReturnedWithoutMatch(): void
+    {
+        $ruleHelper = $this->createMock(RuleHelper::class);
+        $ruleHelper->method('findMatch')->willThrowException(new NotFoundException(__('No rule is applicable')));
+
+        $redirectFactory = $this->createMock(RedirectFactory::class);
+        $redirectFactory->expects($this->never())->method('create');
+
+        $destroyQuote = $this->createMock(DestroyQuote::class);
+        $destroyQuote->expects($this->never())->method('destroy');
+
+        $plugin = new CheckoutControllerQuoteReset(
+            $ruleHelper,
+            $redirectFactory,
+            $this->createMock(ManagerInterface::class),
+            $destroyQuote,
+            $this->createMock(Debugger::class)
+        );
+
+        $result = $this->createMock(ResultInterface::class);
+        $this->assertSame($result, $plugin->afterExecute($this->createMock(Onepage::class), $result));
     }
 }

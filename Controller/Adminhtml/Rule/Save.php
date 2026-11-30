@@ -15,6 +15,7 @@ namespace Yireo\SalesBlock2\Controller\Adminhtml\Rule;
 use Magento\Backend\App\Action;
 use Magento\Backend\Model\View\Result\RedirectFactory;
 use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\Request\DataPersistorInterface;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Yireo\SalesBlock2\Api\Data\RuleInterface;
@@ -49,23 +50,31 @@ class Save extends Action implements HttpPostActionInterface
     private $conditionsValidator;
 
     /**
+     * @var DataPersistorInterface
+     */
+    private $dataPersistor;
+
+    /**
      * Save constructor.
      *
      * @param Action\Context $context
      * @param RedirectFactory $redirectFactory
      * @param RuleRepositoryInterface $ruleRepository
      * @param ConditionsValidator $conditionsValidator
+     * @param DataPersistorInterface $dataPersistor
      */
     public function __construct(
         Action\Context $context,
         RedirectFactory $redirectFactory,
         RuleRepositoryInterface $ruleRepository,
-        ConditionsValidator $conditionsValidator
+        ConditionsValidator $conditionsValidator,
+        DataPersistorInterface $dataPersistor
     ) {
         parent::__construct($context);
         $this->ruleRepository = $ruleRepository;
         $this->redirectFactory = $redirectFactory;
         $this->conditionsValidator = $conditionsValidator;
+        $this->dataPersistor = $dataPersistor;
     }
 
     /**
@@ -81,10 +90,12 @@ class Save extends Action implements HttpPostActionInterface
             $this->save($rule);
         } catch (LocalizedException $exception) {
             $this->messageManager->addErrorMessage($exception->getMessage());
+            $this->dataPersistor->set('salesblock_rule', $this->getFormData());
             $redirect->setPath('*/*/form', $ruleId > 0 ? ['id' => $ruleId] : []);
             return $redirect;
         }
 
+        $this->dataPersistor->clear('salesblock_rule');
         $this->messageManager->addSuccessMessage(__('Rule has been saved'));
         $redirect->setPath('*/*/index');
 
@@ -131,5 +142,13 @@ class Save extends Action implements HttpPostActionInterface
         }
 
         return $this->ruleRepository->create();
+    }
+
+    private function getFormData(): array
+    {
+        $data = (array)$this->_request->getPostValue();
+        unset($data['form_key']);
+
+        return $data;
     }
 }

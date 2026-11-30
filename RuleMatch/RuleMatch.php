@@ -24,9 +24,9 @@ class RuleMatch
     private $message;
 
     /**
-     * @var RuleInterface
+     * @var RuleInterface|null
      */
-    private $rule;
+    private ?RuleInterface $rule = null;
 
     /**
      * @var array
@@ -48,11 +48,7 @@ class RuleMatch
      */
     public function getMessage(): string
     {
-        $ruleMessage = $this->getRule()->getFrontendLabel();
-        if ($ruleMessage) {
-            $message = $ruleMessage;
-        }
-
+        $message = $this->rule?->getFrontendLabel();
         if (empty($message)) {
             $message = $this->message;
         }
@@ -66,9 +62,9 @@ class RuleMatch
     }
 
     /**
-     * @return RuleInterface
+     * @return RuleInterface|null
      */
-    public function getRule(): RuleInterface
+    public function getRule(): ?RuleInterface
     {
         return $this->rule;
     }

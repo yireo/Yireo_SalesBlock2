@@ -47,9 +47,7 @@ class MatchRule implements ObserverInterface
 
         /** @var RuleMatch $match */
         $match = $event->getMatch();
-        $rule = $match->getRule();
-
-        $message = 'RuleMatch ' . $rule->getId() . ' = ' . $match->getMessage();
+        $message = 'RuleMatch ' . $match->getRule()?->getId() . ' = ' . $match->getMessage();
         $this->debugger->debug($message);
     }
 }

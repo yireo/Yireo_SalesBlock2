@@ -3,6 +3,7 @@
 namespace Yireo\SalesBlock2\Test\Integration\Frontend;
 
 use Magento\Checkout\Model\Session as CheckoutSession;
+use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Quote\Model\Quote;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,21 @@ class CurrentEmailTest extends TestCase
 
         $quote->setCustomerEmail('second@example.com');
         $this->assertSame('second@example.com', $currentEmail->getValue());
+    }
+
+    /**
+     * @magentoAppArea frontend
+     * @magentoAppIsolation enabled
+     * @magentoDataFixture Magento/Customer/_files/customer.php
+     */
+    public function testLoggedInCustomerEmailWins(): void
+    {
+        Bootstrap::getObjectManager()->get(CustomerSession::class)->loginById(1);
+
+        $quote = $this->createQuote();
+        $quote->setCustomerEmail('guest@example.com');
+
+        $this->assertSame('customer@example.com', $this->getCurrentEmail($quote)->getValue());
     }
 
     private function createQuote(): Quote

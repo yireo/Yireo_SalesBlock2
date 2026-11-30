@@ -57,7 +57,7 @@ class GridTest extends AbstractBackendController
     /**
      * Test whether the body does not contain a proper message when the module is enabled
      *
-     * @magentoConfigFixture default/salesblock/settings/enabled 1
+     * @magentoConfigFixture current_store salesblock/settings/enabled 1
      */
     public function testValidMessageWhenModuleIsEnabled()
     {
@@ -69,7 +69,7 @@ class GridTest extends AbstractBackendController
     /**
      * Test whether the body contains a proper message when the module is disabled
      *
-     * @magentoConfigFixture default/salesblock/settings/enabled 0
+     * @magentoConfigFixture current_store salesblock/settings/enabled 0
      */
     public function testValidMessageWhenModuleIsDisabled()
     {

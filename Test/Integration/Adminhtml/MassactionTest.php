@@ -49,6 +49,16 @@ class MassactionTest extends AbstractBackendController
         $this->assertSame(0, $ruleRepository->get((int)$rule->getId())->getStatus());
     }
 
+    public function testSingleRuleIsDeleted(): void
+    {
+        $rule = $this->_objectManager->get(RuleProvider::class)->createRule('test_always', 'a', true);
+        $this->post('delete', ['id' => $rule->getId()]);
+
+        $this->assertRedirect($this->stringContains('salesblock/rule/index'));
+        $this->assertSessionMessages($this->equalTo(['1 rules deleted']), MessageInterface::TYPE_SUCCESS);
+        $this->assertEmpty($this->_objectManager->create(RuleRepositoryInterface::class)->getAll());
+    }
+
     public function testUnknownRuleShowsError(): void
     {
         $this->post('delete', ['id' => 999999]);

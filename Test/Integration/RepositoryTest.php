@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Yireo\SalesBlock2\Test\Integration;
 
+use Magento\Framework\Exception\InputException;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\TestFramework\Helper\Bootstrap;
 
 use Magento\TestFramework\ObjectManager;
@@ -97,6 +99,70 @@ class RepositoryTest extends TestCase
         $this->assertInstanceOf(RuleRepository::class, $this->repository);
         $items = $this->repository->getAll();
         $this->assertEmpty($items);
+    }
+
+    /**
+     * @magentoDbIsolation enabled
+     */
+    public function testUnknownIdThrowsException(): void
+    {
+        $this->expectException(NoSuchEntityException::class);
+        $this->repository->getById(999999);
+    }
+
+    public function testEmptyIdThrowsException(): void
+    {
+        $this->expectException(InputException::class);
+        $this->repository->get(0);
+    }
+
+    /**
+     * @magentoDbIsolation enabled
+     */
+    public function testDeleteById(): void
+    {
+        $rule = $this->createRule('Delete me', 1);
+        $this->assertTrue($this->repository->deleteById((int)$rule->getId()));
+
+        $this->expectException(NoSuchEntityException::class);
+        $this->objectManager->create(RuleRepositoryInterface::class)->getById((int)$rule->getId());
+    }
+
+    /**
+     * @magentoDbIsolation enabled
+     */
+    public function testGetListFiltersByStatus(): void
+    {
+        $this->createRule('Enabled', 1);
+        $this->createRule('Disabled', 0);
+
+        $searchCriteria = $this->repository->getSearchCriteriaBuilder()->addFilter('status', 1)->create();
+        $searchResults = $this->repository->getList($searchCriteria);
+
+        $this->assertSame(1, $searchResults->getTotalCount());
+        $this->assertSame(['Enabled'], array_values(array_map(
+            fn (RuleInterface $rule) => $rule->getLabel(),
+            $searchResults->getItems()
+        )));
+    }
+
+    /**
+     * @magentoDbIsolation enabled
+     */
+    public function testConditionsAndFrontendFieldsAreStored(): void
+    {
+        $rule = $this->repository->create();
+        $rule->setLabel('Stored');
+        $rule->setStatus(1);
+        $rule->setConditions('[{"name":"ip","value":"127.0.0.1"}]');
+        $rule->setFrontendLabel('Blocked');
+        $rule->setFrontendText('Please contact us');
+        $this->repository->save($rule);
+
+        $loadedRule = $this->objectManager->create(RuleRepositoryInterface::class)->getById((int)$rule->getId());
+        $this->assertSame([['name' => 'ip', 'value' => '127.0.0.1']], $loadedRule->getConditions());
+        $this->assertSame('Blocked', $loadedRule->getFrontendLabel());
+        $this->assertSame('Please contact us', $loadedRule->getFrontendText());
     }
 
     /**

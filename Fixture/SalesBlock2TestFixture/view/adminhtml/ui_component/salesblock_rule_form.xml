@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <fieldset name="matching">
+        <field name="conditions">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="matchers" xsi:type="array">
+                        <item name="test_cookie" xsi:type="string">Test cookie matcher</item>
+                    </item>
+                </item>
+            </argument>
+        </field>
+    </fieldset>
+</form>

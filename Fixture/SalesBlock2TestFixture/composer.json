@@ -1,0 +1,19 @@
+{
+    "name": "yireo/magento2-salesblock2-test-fixture",
+    "version": "1.0.0",
+    "description": "Test fixture for Yireo_SalesBlock2: Adds a matcher based on a cookie, so Playwright tests can decide per browser whether a rule matches. Do not install in production.",
+    "type": "magento2-module",
+    "require": {
+        "magento/framework": "^103.0",
+        "yireo/magento2-salesblock2": "*"
+    },
+    "license": "OSL-3.0",
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Yireo\\SalesBlock2TestFixture\\": ""
+        }
+    }
+}

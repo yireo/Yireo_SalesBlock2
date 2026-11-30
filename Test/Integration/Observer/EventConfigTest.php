@@ -9,9 +9,24 @@ use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Observer\MatchRule;
 use Yireo\SalesBlock2\Observer\PreventSaveOrder;
 use Yireo\SalesBlock2\Observer\PreventSubmit;
+use Yireo\SalesBlock2\Observer\RedirectCheckoutToCart;
 
 class EventConfigTest extends TestCase
 {
+    /**
+     * @magentoAppArea frontend
+     */
+    public function testCheckoutRedirectObserverIsRegisteredInFrontend(): void
+    {
+        $observers = Bootstrap::getObjectManager()->get(EventConfig::class)
+            ->getObservers('controller_action_predispatch_checkout_index_index');
+
+        $this->assertSame(
+            RedirectCheckoutToCart::class,
+            $observers['yireo_salesblock2_redirect_checkout_to_cart']['instance'] ?? null
+        );
+    }
+
     #[DataProvider('getObservers')]
     public function testObserverIsRegistered(string $eventName, string $observerName, string $instance): void
     {

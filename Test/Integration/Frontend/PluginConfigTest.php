@@ -3,14 +3,12 @@
 namespace Yireo\SalesBlock2\Test\Integration\Frontend;
 
 use Magento\Checkout\Controller\Cart\Index as CartController;
-use Magento\Checkout\Controller\Index\Index as CheckoutController;
 use Magento\Framework\Interception\PluginList\PluginList;
 use Magento\Quote\Api\Data\CartInterface;
 use Magento\Quote\Model\Quote;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Plugin\CartControllerQuoteReset;
-use Yireo\SalesBlock2\Plugin\CheckoutControllerQuoteReset;
 use Yireo\SalesBlock2\Plugin\PreventAddToQuote;
 
 class PluginConfigTest extends TestCase
@@ -32,7 +30,7 @@ class PluginConfigTest extends TestCase
     /**
      * @magentoAppArea frontend
      */
-    public function testControllerPluginsAreActiveInFrontend(): void
+    public function testCartControllerPluginIsActiveInFrontend(): void
     {
         $pluginList = Bootstrap::getObjectManager()->get(PluginList::class);
 
@@ -40,12 +38,6 @@ class PluginConfigTest extends TestCase
         $this->assertSame(
             CartControllerQuoteReset::class,
             $cartPlugins['salesblock_cart_controller_quote_reset']['instance'] ?? null
-        );
-
-        $checkoutPlugins = $pluginList->get(CheckoutController::class, []);
-        $this->assertSame(
-            CheckoutControllerQuoteReset::class,
-            $checkoutPlugins['salesblock_checkout_controller_quote_reset']['instance'] ?? null
         );
     }
 

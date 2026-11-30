@@ -3,4 +3,8 @@
     <event name="sales_quote_save_after">
         <observer name="yireo_salesblock2_remove_quote" instance="Yireo\SalesBlock2\Observer\RemoveQuote"/>
     </event>
+
+    <event name="controller_action_predispatch_checkout_index_index">
+        <observer name="yireo_salesblock2_redirect_checkout_to_cart" instance="Yireo\SalesBlock2\Observer\RedirectCheckoutToCart"/>
+    </event>
 </config>

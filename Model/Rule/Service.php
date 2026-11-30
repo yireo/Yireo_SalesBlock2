@@ -35,9 +35,9 @@ class Service
     private $searchCriteriaBuilder;
 
     /**
-     * @var RuleInterface[]
+     * @var RuleInterface[]|null
      */
-    private $rules;
+    private ?array $rules = null;
 
     /**
      * Service constructor.
@@ -84,7 +84,7 @@ class Service
      */
     public function reset(): Service
     {
-        $this->rules = [];
+        $this->rules = null;
         return $this;
     }
 

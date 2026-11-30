@@ -5,6 +5,7 @@ namespace Yireo\SalesBlock2\Test\Integration\Utils;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\QuoteFactory;
+use Magento\Quote\Model\ResourceModel\Quote as QuoteResource;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\SalesBlock2\Utils\DestroyQuote;
@@ -51,7 +52,10 @@ class DestroyQuoteTest extends TestCase
 
     private function loadQuote(): Quote
     {
-        return Bootstrap::getObjectManager()->get(QuoteFactory::class)->create()
-            ->load('test_order_with_simple_product_without_address', 'reserved_order_id');
+        $quote = Bootstrap::getObjectManager()->get(QuoteFactory::class)->create();
+        Bootstrap::getObjectManager()->get(QuoteResource::class)
+            ->load($quote, 'test_order_with_simple_product_without_address', 'reserved_order_id');
+
+        return $quote;
     }
 }

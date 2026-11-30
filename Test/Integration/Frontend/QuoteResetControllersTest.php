@@ -6,6 +6,7 @@ use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Framework\Message\MessageInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\QuoteFactory;
+use Magento\Quote\Model\ResourceModel\Quote as QuoteResource;
 use Magento\TestFramework\TestCase\AbstractController;
 use Yireo\SalesBlock2\Matcher\MatcherList;
 use Yireo\SalesBlock2\Test\Integration\RuleProvider;
@@ -86,7 +87,10 @@ class QuoteResetControllersTest extends AbstractController
 
     private function getFixtureQuote(): Quote
     {
-        return $this->_objectManager->get(QuoteFactory::class)->create()
-            ->load('test_order_with_simple_product_without_address', 'reserved_order_id');
+        $quote = $this->_objectManager->get(QuoteFactory::class)->create();
+        $this->_objectManager->get(QuoteResource::class)
+            ->load($quote, 'test_order_with_simple_product_without_address', 'reserved_order_id');
+
+        return $quote;
     }
 }

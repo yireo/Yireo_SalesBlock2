@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 08 December 2026
+### Changed
+- BREAKING: Blocked visitors are now redirected via an observer on `controller_action_predispatch_checkout_index_index`, so checkouts with their own controller (like Loki Checkout) are covered too; the plugin `Yireo\SalesBlock2\Plugin\CheckoutControllerQuoteReset` is removed
+- BREAKING: A rule with multiple conditions now only blocks when all conditions match (previously only the first condition effectively counted)
+- BREAKING: Removed `Configuration::getUrl()`, the deprecated `Data::getUrl()` and the dependency on `Magento_Cms`
+- Configuration flags are now read on store scope
+
+### Fixed
+- Form input was lost after a failed rule save in the admin
+- The blocked add-to-cart message was shown twice
+- Rules were not reloaded after resetting the rule service
+- A rule match without a rule caused an error instead of falling back to the match message
+
 ## [2.3.0] - 25 November 2026
 ### Added
 - Rule conditions are now validated on save and in the CLI command (structure, known matchers, control characters)
